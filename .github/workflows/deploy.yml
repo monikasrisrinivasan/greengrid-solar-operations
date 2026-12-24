@@ -1,0 +1,47 @@
+name: Test and build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: docker build -t greengrid:${{ github.sha }} .
+      - run: docker save greengrid:${{ github.sha }} -o greengrid-image.tar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: greengrid-image
+          path: greengrid-image.tar
+  deploy:
+    needs: test-build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: greengrid-image
+      - name: Deploy through SSM
+        env:
+          INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          VERSION: ${{ github.sha }}
+        run: |
+          echo 'Deployment requires an approved artifact transfer mechanism (for example S3 with scoped role permissions).'
+          echo 'Do not claim deployed until SSM downloads, loads, starts and health-checks the image.'
+          exit 1

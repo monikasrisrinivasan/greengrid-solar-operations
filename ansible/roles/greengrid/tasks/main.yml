@@ -1,0 +1,59 @@
+
+---
+- name: Install OS packages
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - docker-compose-v2
+      - git
+      - curl
+      - python3
+      - python3-pip
+      - python3-venv
+    state: present
+    update_cache: true
+
+- name: Enable Docker
+  ansible.builtin.service:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Create application directory
+  ansible.builtin.file:
+    path: /opt/greengrid
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: '0755'
+
+- name: Check Docker availability
+  ansible.builtin.command: docker --version
+  changed_when: false
+
+- name: Copy Flask application files
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../{{ item }}"
+    dest: /opt/greengrid/
+    owner: ubuntu
+    group: ubuntu
+    mode: preserve
+  loop:
+    - app.py
+    - data.py
+    - requirements.txt
+    - app
+    - templates
+    - static
+
+- name: Create Python virtual environment
+  ansible.builtin.command:
+    cmd: python3 -m venv /opt/greengrid/venv
+    creates: /opt/greengrid/venv/bin/activate
+  become_user: ubuntu
+
+- name: Install Flask requirements
+  ansible.builtin.pip:
+    requirements: /opt/greengrid/requirements.txt
+    virtualenv: /opt/greengrid/venv
+  become_user: ubuntu

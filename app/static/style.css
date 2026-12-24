@@ -1,0 +1,68 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #eff6f1;
+    color: #183a2b;
+    margin: 0
+}
+
+main {
+    max-width: 1000px;
+    margin: 35px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px #1232
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px
+}
+
+.stats div {
+    padding: 20px;
+    background: #e4f5e8;
+    border-radius: 10px
+}
+
+.stats strong {
+    display: block;
+    font-size: 30px;
+    margin-top: 8px
+}
+
+.scroll {
+    overflow: auto
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 15px 0
+}
+
+th,
+td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #ddd
+}
+
+.badge {
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #eee
+}
+
+.operational {
+    background: #d4f8df
+}
+
+.warning {
+    background: #fff0b7
+}
+
+.offline {
+    background: #ffd7d7
+}

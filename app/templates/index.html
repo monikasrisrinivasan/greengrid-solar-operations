@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>GreenGrid Energy</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <main>
+        <h1>GreenGrid Energy</h1>
+        <p>Solar Farm Operations Portal · Application v{{ version }}</p>
+        <section class="stats">
+            <div>Total facilities <strong>{{ facilities|length }}</strong></div>
+            <div>Total generation <strong>{{ total }} kW</strong></div>
+            <div>Facilities offline <strong>{{ offline }}</strong></div>
+        </section>
+        <h2>Facility status</h2>
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Solar facility</th>
+                        <th>Generation</th>
+                        <th>Target</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>{% for f in facilities %}<tr>
+                        <td>{{ f.name }}</td>
+                        <td>{{ f.generation_kw }} kW</td>
+                        <td>{{ f.target_kw }} kW</td>
+                        <td><span class="badge {{ f.status|lower }}">{{ f.status }}</span></td>
+                    </tr>{% endfor %}</tbody>
+            </table>
+        </div>
+        <p>Application health: <span id="health">Checking...</span></p><small>Facility readings are synthetic training
+            data.</small>
+    </main>
+    <script>fetch('/health').then(r => r.json().then(d => { document.getElementById('health').textContent = d.status })).catch(() => { document.getElementById('health').textContent = 'unavailable' });</script>
+</body>
+
+</html>

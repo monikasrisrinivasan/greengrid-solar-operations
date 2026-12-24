@@ -1,0 +1,6 @@
+region        = "ap-south-1"
+team          = "team-1"
+admin_cidr    = "103.178.166.143/32"
+ami_id        = "ami-0f880068ea8cb0f49"
+instance_type = "t3.small"
+key_name      = "greengrid-moni-key"

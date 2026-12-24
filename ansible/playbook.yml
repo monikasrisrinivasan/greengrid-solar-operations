@@ -1,0 +1,7 @@
+---
+- name: Configure GreenGrid application host
+  hosts: greengrid
+  become: true
+
+  roles:
+    - greengrid
